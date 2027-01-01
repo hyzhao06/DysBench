@@ -1,0 +1,177 @@
+[
+  {
+    "path": "whisper/pooled",
+    "sha256": "c59855a1680205d574885ead49f68b42a347f1422b82c2e4ab3721f9bd9354c4",
+    "tensors": 160,
+    "size": 13129824,
+    "step": 12709
+  },
+  {
+    "path": "whisper/cdsd",
+    "sha256": "845820bffd3377c5453091c680df943dd2dc0ff68cad9d8be2750695f176b733",
+    "tensors": 160,
+    "size": 13129824,
+    "step": 11090
+  },
+  {
+    "path": "whisper/easycall",
+    "sha256": "ef041324cc7425c3f185510a36e19a8b31bea62c0cdf9c359acb379c44bccc19",
+    "tensors": 160,
+    "size": 13129824,
+    "step": 805
+  },
+  {
+    "path": "whisper/torgo",
+    "sha256": "fdb84f778ae5836dae39269dc353fab2fe4167fbe72df0330fa5fa7c4bd38a8f",
+    "tensors": 160,
+    "size": 13129824,
+    "step": 244
+  },
+  {
+    "path": "whisper/uaspeech",
+    "sha256": "c8d0dbaaf3e63f869bc485d724bf2c9e2dfa3dbc059a68c1b0898a64dcfb10e8",
+    "tensors": 160,
+    "size": 13129824,
+    "step": 572
+  },
+  {
+    "path": "phi4/pooled",
+    "sha256": "53d3a30416e59e80f864805cd3eeff88d652abd9d69dc85c63ba364e56e1b012",
+    "tensors": 256,
+    "size": 92309112,
+    "step": 12709
+  },
+  {
+    "path": "phi4/cdsd",
+    "sha256": "819b26c5585a5215757c197c91e47e56c424f557d488c7b8698906939e70925a",
+    "tensors": 256,
+    "size": 92309112,
+    "step": 11090
+  },
+  {
+    "path": "phi4/easycall",
+    "sha256": "b873c4f8ea4ee65547554d7b1ddfd4757f315c7c5f249910a61cb86f4850639a",
+    "tensors": 256,
+    "size": 92309112,
+    "step": 805
+  },
+  {
+    "path": "phi4/torgo",
+    "sha256": "a22aed47a0b858bf17cb1cdaa2b4e489dc9ee1c4a6226a761a4ed6ffbb6cb27d",
+    "tensors": 256,
+    "size": 92309112,
+    "step": 244
+  },
+  {
+    "path": "phi4/uaspeech",
+    "sha256": "8cf0ea5c3f4913f454db8d75461058c77f36a4f8c451469e8ad378ce17a07d8d",
+    "tensors": 256,
+    "size": 92309112,
+    "step": 572
+  },
+  {
+    "path": "qwen25/pooled",
+    "sha256": "5568d42f42399a34ad1bf9e227384d64dba11682d9a9f7dac513810fe3c4bd77",
+    "tensors": 392,
+    "size": 161536328,
+    "step": 12709
+  },
+  {
+    "path": "qwen25/cdsd",
+    "sha256": "3e0409aef0b45cca4133c6b49d768d593eb5de5887a801fae7e56cebd9f70873",
+    "tensors": 392,
+    "size": 161536328,
+    "step": 11090
+  },
+  {
+    "path": "qwen25/easycall",
+    "sha256": "7649740f350586ab6c492e9e5433be90bb463d3b2c52a719c4aa2e6de5731f2e",
+    "tensors": 392,
+    "size": 161536328,
+    "step": 805
+  },
+  {
+    "path": "qwen25/torgo",
+    "sha256": "db308ac0339fa6623d1e61d6e8f17d9c5eb7f1de18859d6f6f132873544748d6",
+    "tensors": 392,
+    "size": 161536328,
+    "step": 244
+  },
+  {
+    "path": "qwen25/uaspeech",
+    "sha256": "5eb18990ae02ad02e87b5fa840b444a93252b35506d5bd26e60ee062ab4ae83c",
+    "tensors": 392,
+    "size": 161536328,
+    "step": 572
+  },
+  {
+    "path": "step_audio/pooled",
+    "sha256": "9bca113d673623d7534af6d0a35cb5374c3121e049db53f442f4491f847dfa49",
+    "tensors": 896,
+    "size": 536991984,
+    "step": 12709
+  },
+  {
+    "path": "step_audio/cdsd",
+    "sha256": "2663ea84110fa0dfd69ebbd77f454c0d2ae9806ae596e0a1e70b8073145a30b7",
+    "tensors": 896,
+    "size": 536991984,
+    "step": 11090
+  },
+  {
+    "path": "step_audio/easycall",
+    "sha256": "d53cd79f5e6c8f71b686de7f249e0c761bd7f57ee0e388e3220165a1b3d60333",
+    "tensors": 896,
+    "size": 536991984,
+    "step": 805
+  },
+  {
+    "path": "step_audio/torgo",
+    "sha256": "ec463b397df3ea4ec692821639330f2628352bf1a31dccc1a502d8d03e1c3213",
+    "tensors": 896,
+    "size": 536991984,
+    "step": 244
+  },
+  {
+    "path": "step_audio/uaspeech",
+    "sha256": "9e0b30258993336d790438d198c71daa05cd9091766e4ec7e818a5f66d3b0c42",
+    "tensors": 896,
+    "size": 536991984,
+    "step": 572
+  },
+  {
+    "path": "qwen3/pooled",
+    "sha256": "b81a33cddcddbc746dd9b14ab9109120296bf2242aed5e65592ffe5d4f46b9a3",
+    "tensors": 37248,
+    "size": 3381066344,
+    "step": 12709
+  },
+  {
+    "path": "qwen3/cdsd",
+    "sha256": "4845fe99f6e9aad8b3117aa145f9da225c43751d3d574776683ad336704a27ab",
+    "tensors": 37248,
+    "size": 3381066344,
+    "step": 11090
+  },
+  {
+    "path": "qwen3/easycall",
+    "sha256": "0da539c2f98cdcc60cb8698f369043a22c87d72b64cd4a1ae9d909721ee617ca",
+    "tensors": 37248,
+    "size": 3381066344,
+    "step": 805
+  },
+  {
+    "path": "qwen3/torgo",
+    "sha256": "972cf10422be9f11f39e15d2e7911c7dc325357d1447b831de2416c9e3e09baf",
+    "tensors": 37248,
+    "size": 3381066344,
+    "step": 244
+  },
+  {
+    "path": "qwen3/uaspeech",
+    "sha256": "e82edbc39250081339488599dddf7408da3b9d845ad94df0d9dbf26ee131f6a6",
+    "tensors": 37248,
+    "size": 3381066344,
+    "step": 572
+  }
+]

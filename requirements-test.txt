@@ -1,0 +1,7 @@
+# CPU protocol tests, no model downloads
+pytest>=8
+soundfile==0.13.1
+pydantic>=2,<3
+numpy<2.3
+jieba==0.42.1
+setuptools<81

@@ -1,0 +1,7 @@
+{
+  "en": "Transcribe the speech exactly. Return only the transcription, with no explanation.",
+  "zh": "请准确转写音频中的语音。只返回转写文本，不要解释。",
+  "it": "Trascrivi esattamente il parlato. Restituisci solo la trascrizione, senza spiegazioni.",
+  "de": "Transkribiere die Sprache genau. Gib nur die Transkription ohne Erklärung zurück.",
+  "es": "Transcribe el habla exactamente. Devuelve solo la transcripción, sin explicaciones."
+}

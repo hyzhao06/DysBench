@@ -1,0 +1,27 @@
+{
+  "whisper": {
+    "repo": "openai/whisper-large-v3-turbo",
+    "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "new_tokens": 444
+  },
+  "qwen25": {
+    "repo": "Qwen/Qwen2.5-Omni-7B",
+    "revision": "ae9e1690543ffd5c0221dc27f79834d0294cba00",
+    "new_tokens": 448
+  },
+  "qwen3": {
+    "repo": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+    "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+    "new_tokens": 448
+  },
+  "phi4": {
+    "repo": "microsoft/Phi-4-multimodal-instruct",
+    "revision": "93f923e1a7727d1c4f446756212d9d3e8fcc5d81",
+    "new_tokens": 256
+  },
+  "step_audio": {
+    "repo": "stepfun-ai/Step-Audio-R1.1",
+    "revision": "8abb296c09123345b09de57dbc2830b6a12134b1",
+    "new_tokens": 512
+  }
+}
