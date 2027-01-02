@@ -39,7 +39,7 @@ Use UTF-8 JSON Lines with one record per file. This synthetic example shows the 
 
 ## Metrics
 
-Both sides undergo Unicode normalization, case folding, punctuation handling and whitespace normalization. Mandarin word scoring uses Jieba 0.42.1 with HMM disabled. Other languages use whitespace-delimited words. The exact implementation is in [normalization](../metrics/normalize.py) and [edit counting](../metrics/edits.py).
+Both sides undergo Unicode normalization, case folding, punctuation handling and whitespace normalization. Mandarin word scoring uses Jieba 0.42.1 with HMM disabled. Other languages use whitespace-delimited words. The exact implementation is in [normalization](../dysbench/metrics/normalize.py) and [edit counting](../dysbench/metrics/edits.py).
 
 | Metric | Unit and aggregation |
 |---|---|

@@ -20,7 +20,7 @@ from typing import Any
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--package-root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--package-root", type=Path, default=Path.cwd())
     parser.add_argument("--model-path", type=Path, required=True)
     parser.add_argument("--train-manifest", type=Path, required=True)
     parser.add_argument("--dev-manifest", type=Path)
@@ -65,13 +65,6 @@ def main() -> None:
     import numpy as np
     import soundfile as sf
     import torch
-    from manifest_utils import (
-        apply_sampling_plan,
-        file_sha256,
-        read_jsonl,
-        resolve_audio,
-        smoke_subset,
-    )
     from peft import LoraConfig, get_peft_model
     from transformers import (
         Seq2SeqTrainer,
@@ -79,6 +72,14 @@ def main() -> None:
         TrainerCallback,
         WhisperForConditionalGeneration,
         WhisperProcessor,
+    )
+
+    from dysbench.models.common.manifest_utils import (
+        apply_sampling_plan,
+        file_sha256,
+        read_jsonl,
+        resolve_audio,
+        smoke_subset,
     )
 
     random.seed(args.seed)

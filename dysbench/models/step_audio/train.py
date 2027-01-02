@@ -96,7 +96,7 @@ def sparse_supervised_causal_loss(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--package-root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--package-root", type=Path, default=Path.cwd())
     parser.add_argument("--model-path", type=Path, required=True)
     parser.add_argument("--train-manifest", type=Path, required=True)
     parser.add_argument("--sampling-plan", type=Path)
@@ -186,8 +186,7 @@ def main() -> None:
         TrainingArguments,
     )
 
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from manifest_utils import (
+    from .manifest_utils import (
         apply_sampling_plan,
         file_sha256,
         read_jsonl,

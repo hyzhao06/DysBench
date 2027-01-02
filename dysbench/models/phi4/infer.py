@@ -10,8 +10,9 @@ from pathlib import Path
 import soundfile as sf
 import torch
 from peft import get_peft_model_state_dict, set_peft_model_state_dict
-from phi4_model import collate, encode, load_model, load_processor
 from safetensors.torch import load_file
+
+from .phi4_model import collate, encode, load_model, load_processor
 
 # The audited healthy-control runner pads only sub-frame recordings.  Reuse
 # that policy for an explicit control manifest while leaving every ordinary
@@ -21,7 +22,7 @@ MIN_SAMPLES = 8000
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
+    p.add_argument("--root", type=Path, default=Path.cwd())
     p.add_argument(
         "--manifest", type=Path, help="explicit frozen evaluation manifest; defaults to final_test"
     )

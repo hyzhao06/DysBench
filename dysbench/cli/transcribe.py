@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[2]
 MODELS = json.loads((HERE / "configs/models.json").read_text())
 LANGUAGES = {
     "torgo": "en",
@@ -49,7 +49,7 @@ def check_manifest(path, root):
 
 
 def run(*args):
-    subprocess.run([sys.executable, *map(str, args)], check=True)
+    subprocess.run([sys.executable, "-m", *map(str, args)], check=True)
 
 
 def main():
@@ -114,7 +114,7 @@ def main():
     pred = out / "predictions.jsonl"
     if m in ("whisper", "qwen25"):
         run(
-            HERE / "inference/qwen25_whisper.py",
+            "dysbench.models.common.infer",
             "--model",
             m,
             "--base",
@@ -129,7 +129,7 @@ def main():
         )
     elif m == "phi4":
         run(
-            HERE / "phi4/infer.py",
+            "dysbench.models.phi4.infer",
             "--root",
             root,
             "--base",
@@ -150,7 +150,7 @@ def main():
             plan = out / "plan.jsonl"
             if not plan.exists():
                 run(
-                    HERE / "inference/plan_qwen3.py",
+                    "dysbench.models.qwen.plan_qwen3",
                     "--project-root",
                     root,
                     "--manifest",
@@ -168,7 +168,9 @@ def main():
         if a.gpu_mib:
             common += ["--device-map", "auto", "--max-memory-per-gpu-mib", a.gpu_mib]
         run(
-            HERE / "inference" / (m + ".py"),
+            "dysbench.models.qwen.infer_qwen3"
+            if m == "qwen3"
+            else "dysbench.models.step_audio.infer",
             "--project-root",
             root,
             "--model",

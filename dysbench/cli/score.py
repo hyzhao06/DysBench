@@ -7,10 +7,10 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from metrics.assistive import classify
-from metrics.edits import edit_counts, tokenize_characters, words
-from metrics.normalize import normalize_asr_v1
-from metrics.semantic import SemanticEncoderSpec, TransformersCosineSemScore
+from dysbench.metrics.assistive import classify
+from dysbench.metrics.edits import edit_counts, tokenize_characters, words
+from dysbench.metrics.normalize import normalize_asr_v1
+from dysbench.metrics.semantic import SemanticEncoderSpec, TransformersCosineSemScore
 
 E5_REVISION = "d128750597153bb5987e10b1c3493a34e5a4502a"
 

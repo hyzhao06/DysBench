@@ -1,4 +1,4 @@
-"""Reuse one frozen Step base for audio-aware base/old-LoRA/new-LoRA scoring."""
+"""Load the frozen Step-Audio model and select an optional LoRA adapter."""
 
 _base = None
 _peft = None
@@ -9,8 +9,9 @@ def load_variant(model_path, adapter, placement):
     import torch
     from peft import PeftModel, get_peft_model_state_dict, set_peft_model_state_dict
     from safetensors.torch import load_file
-    from step_generation_cache import install_native_cache
     from transformers import AutoModelForCausalLM
+
+    from .generation_cache import install_native_cache
 
     if _base is None:
         _base = AutoModelForCausalLM.from_pretrained(

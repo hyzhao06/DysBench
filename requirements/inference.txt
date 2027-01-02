@@ -1,4 +1,4 @@
-# Python 3.11. For Phi-4 use requirements-phi4.txt instead.
+# Python 3.11. For Phi-4 use phi4.txt instead.
 torch==2.6.0
 torchvision==0.21.0
 torchaudio==2.6.0

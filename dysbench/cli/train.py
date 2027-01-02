@@ -9,9 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from prepare.make_sampling_plan import iter_plan, read_jsonl, write_jsonl
+from dysbench.data.sampling import iter_plan, read_jsonl, write_jsonl
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[2]
 SOURCES = ("cdsd", "easycall", "torgo", "uaspeech")
 
 
@@ -61,7 +61,7 @@ def command(model, source, root, base, path, draws):
     dest = path / "final"
     if model == "phi4":
         args = [
-            HERE / "phi4/train.py",
+            "dysbench.models.phi4.train",
             "--root",
             root,
             "--stage",
@@ -85,7 +85,7 @@ def command(model, source, root, base, path, draws):
         if model in ("qwen25", "qwen3"):
             steps = math.ceil(draws / (int(batch) * int(accum)))
             args = [
-                HERE / "train/train_qwen25_lora.py",
+                "dysbench.models.qwen.train",
                 "--model-type",
                 "qwen3_omni" if model == "qwen3" else "qwen2_5_omni",
                 "--execute",
@@ -96,15 +96,10 @@ def command(model, source, root, base, path, draws):
             ]
         else:
             args = [
-                HERE
-                / (
-                    "step_audio/train_step_audio_lora.py"
-                    if model == "step_audio"
-                    else "train/train_whisper_lora.py"
-                ),
+                f"dysbench.models.{model}.train",
                 "--bf16",
             ]
-    return [sys.executable, *map(str, args + common)]
+    return [sys.executable, "-m", *map(str, args + common)]
 
 
 def main():

@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Transcribe a manifest with a Step-Audio LoRA through its native HF model.
-
-This is the direct-Transformers counterpart of ``serve_and_transcribe.py``.
-It reuses the exact prompt, audio-feature accounting, LoRA adapter, and frozen
-manifest contract, but avoids vLLM/CUDA-extension dependencies on new GPU
-architectures.  Worker journals are compatible with the existing finalizers.
-"""
+"""Decode fixed audio windows with Step-Audio and verify audio-encoder execution."""
 
 from __future__ import annotations
 
@@ -21,8 +15,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from step_generation_cache import audit_native_cache
-from step_variant_loader import load_variant
+from .generation_cache import audit_native_cache
+from .variant_loader import load_variant
 
 PROMPTS = {
     "en": "Transcribe the speech exactly. Return only the transcription, with no explanation.",
@@ -147,7 +141,7 @@ def parse_generated_reply(
 
 
 def waveform_chunk_ranges(sample_count: int) -> list[tuple[int, int]]:
-    """Match serve_and_transcribe.py's fixed 29-second WAV chunking."""
+    """Split recordings into consecutive 29-second windows."""
     if sample_count <= 0:
         raise ValueError("audio waveform is empty")
     max_samples = int(MAX_AUDIO_CHUNK_SECONDS * SAMPLE_RATE)

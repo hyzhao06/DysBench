@@ -118,7 +118,7 @@ def make_view(rows: Iterable[dict], package_root: Path, output: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--package-root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--package-root", type=Path, default=Path.cwd())
     parser.add_argument("--model-path", type=Path, required=True)
     parser.add_argument("--train-manifest", type=Path, required=True)
     parser.add_argument("--dev-manifest", type=Path)
@@ -236,7 +236,7 @@ def build_command(
         "device_map": "auto",
         "model_kwargs": '{"enable_audio_output": false}',
         "system": "You are a helpful assistant.",
-        "external_plugins": str(Path(__file__).with_name("qwen_audit_plugin.py").resolve()),
+        "external_plugins": str(Path(__file__).with_name("audit_plugin.py").resolve()),
         "gradient_checkpointing_kwargs": (
             '{"use_reentrant": true}'
             if args.gradient_checkpointing_reentrant
@@ -317,7 +317,7 @@ def main() -> None:
     if args.dev_manifest and not dev_rows:
         raise ValueError("dev manifest is empty")
     if args.max_dev_samples:
-        from manifest_utils import smoke_subset
+        from dysbench.models.common.manifest_utils import smoke_subset
 
         dev_rows = smoke_subset(dev_rows, args.max_dev_samples)
     if not train_rows:
@@ -373,7 +373,7 @@ def main() -> None:
         "skipped_unadvertised_options": skipped,
         "package_root": str(package_root),
     }
-    from manifest_utils import file_sha256
+    from dysbench.models.common.manifest_utils import file_sha256
 
     run_config["input_sha256"] = {
         str(p.resolve()): file_sha256(p)

@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from metrics.assistive import classify
-from metrics.edits import words
-from metrics.normalize import normalize_asr_v1
-from prepare.make_sampling_plan import iter_plan
-from score import aggregate, compare, read
-from train_lora import command, recipe, select
-from transcribe import MODELS, check_manifest
+from dysbench.cli.score import aggregate, compare, read
+from dysbench.cli.train import command, recipe, select
+from dysbench.cli.transcribe import MODELS, check_manifest
+from dysbench.data.sampling import iter_plan
+from dysbench.metrics.assistive import classify
+from dysbench.metrics.edits import words
+from dysbench.metrics.normalize import normalize_asr_v1
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -107,7 +107,8 @@ def test_all_recipes(tmp_path):
             assert int(cfg["train_rows"]) == n
             assert int(cfg["per_device_batch_size"]) * int(cfg["gradient_accumulation"]) == 32
             argv = command(m, s, tmp_path, tmp_path, tmp_path, n)
-            assert Path(argv[1]).is_file()
+            assert argv[1] == "-m"
+            assert (ROOT / Path(*argv[2].split("."))).with_suffix(".py").is_file()
 
 
 def test_synthetic_pipeline(tmp_path):
@@ -120,12 +121,13 @@ def test_synthetic_pipeline(tmp_path):
     (tmp_path / "config.json").write_text("{}")
     assert check_manifest(manifest, tmp_path) == {"one"}
 
-    def run(file, *args):
-        subprocess.run([sys.executable, str(ROOT / file), *map(str, args)], check=True)
+    def run(subcommand, *args):
+        module = [subcommand] if subcommand.startswith("dysbench.") else ["dysbench", subcommand]
+        subprocess.run([sys.executable, "-m", *module, *map(str, args)], cwd=ROOT, check=True)
 
     for model in MODELS:
         run(
-            "transcribe.py",
+            "transcribe",
             "--model",
             model,
             "--base",
@@ -139,7 +141,7 @@ def test_synthetic_pipeline(tmp_path):
             "--check",
         )
         run(
-            "train_lora.py",
+            "train",
             "--model",
             model,
             "--base",
@@ -155,7 +157,7 @@ def test_synthetic_pipeline(tmp_path):
         )
         assert len((tmp_path / model / "draws.jsonl").read_text().splitlines()) == 3
     run(
-        "inference/plan_qwen3.py",
+        "dysbench.models.qwen.plan_qwen3",
         "--project-root",
         tmp_path,
         "--manifest",
@@ -172,9 +174,7 @@ def test_synthetic_pipeline(tmp_path):
     pred.write_text(
         json.dumps(dict(sample_id="one", hypothesis="Blue Sky!", status="success")) + "\n"
     )
-    run(
-        "score.py", "--manifest", manifest, "--predictions", pred, "--output", tmp_path / "out.json"
-    )
+    run("score", "--manifest", manifest, "--predictions", pred, "--output", tmp_path / "out.json")
     assert json.loads((tmp_path / "out.json").read_text())[0]["wer"] == 0
     pred.write_text(pred.read_text() * 2)
     with pytest.raises(ValueError):
@@ -215,13 +215,40 @@ def test_no_speaker_in_two_groups_of_one_corpus():
 def test_adapter_inventory_matches_recipes():
     entries = json.loads((ROOT / "configs/adapters.json").read_text())
     keys = {
-        f"{model}/{source}"
+        f"adapters/{model}/{source}"
         for model in MODELS
         for source in ("pooled", "cdsd", "easycall", "torgo", "uaspeech")
     }
     assert len(entries) == len(keys) == 25
     assert {r["path"] for r in entries} == keys
     for item in entries:
-        spec = recipe(*item["path"].split("/"))
+        spec = recipe(*item["path"].split("/")[1:])
         assert int(spec["train_rows"]) in range(32 * (item["step"] - 1) + 1, 32 * item["step"] + 1)
         assert len(item["sha256"]) == 64 and item["size"] > 0
+
+
+@pytest.mark.parametrize(
+    "name", ["fetch", "transcribe", "score", "train", "manifest", "inventory", "split"]
+)
+def test_cli_help(name):
+    result = subprocess.run(
+        [sys.executable, "-m", "dysbench", name, "--help"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert f"python -m dysbench {name}" in result.stdout
+
+
+def test_backend_module_paths():
+    from importlib.util import find_spec
+
+    for module in (
+        "common.infer",
+        "qwen.infer_qwen3",
+        "qwen.plan_qwen3",
+        "step_audio.infer",
+        "phi4.infer",
+    ):
+        assert find_spec("dysbench.models." + module) is not None

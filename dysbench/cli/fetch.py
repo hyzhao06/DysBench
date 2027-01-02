@@ -6,9 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from huggingface_hub import snapshot_download
-
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[2]
 MODELS = json.loads((HERE / "configs/models.json").read_text())
 
 
@@ -26,6 +24,8 @@ def main():
         "--adapter-revision", help="Optional Hub commit for the adapter repository."
     )
     a = parser.parse_args()
+    from huggingface_hub import snapshot_download
+
     directory = a.dest.resolve()
     if a.adapter_revision and not a.adapter:
         parser.error("--adapter-revision requires --adapter")
@@ -41,17 +41,31 @@ def main():
     elif a.adapter:
         if not a.adapter_repo:
             parser.error("Set DYSBENCH_ADAPTER_REPO or supply --adapter-repo for adapter downloads")
-        key = f"{a.model}/{a.adapter}"
+        key = f"adapters/{a.model}/{a.adapter}"
         (info,) = [
             i for i in json.loads((HERE / "configs/adapters.json").read_text()) if i["path"] == key
         ]
+        # Also accept pinned snapshots published before the adapters/ prefix.
+        candidates = [key]
+        if a.adapter_revision:
+            candidates.append(key.removeprefix("adapters/"))
         snapshot_download(
             a.adapter_repo,
             revision=a.adapter_revision,
-            allow_patterns=[f"{key}/adapter_config.json", f"{key}/adapter_model.safetensors"],
+            allow_patterns=[
+                f"{folder}/{filename}"
+                for folder in candidates
+                for filename in ("adapter_config.json", "adapter_model.safetensors")
+            ],
             local_dir=directory,
         )
-        directory = directory / key
+        for folder in candidates:
+            target = directory / folder
+            if (target / "adapter_model.safetensors").is_file():
+                directory = target
+                break
+        else:
+            raise FileNotFoundError(f"Adapter unavailable: {key}")
         digest = hashlib.sha256()
         with (directory / "adapter_model.safetensors").open("rb") as stream:
             for block in iter(lambda: stream.read(8388608), b""):

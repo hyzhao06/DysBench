@@ -12,7 +12,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-import runners as impl
+from . import runners as impl
 
 ROOT = Path.cwd()
 

@@ -9,10 +9,11 @@ from pathlib import Path
 
 import soundfile as sf
 import torch
-from feature_cache import FeatureCache
-from phi4_model import collate, encode, load_model, load_processor
-from supervised_loss import supervised_forward
 from transformers import Trainer, TrainerCallback, TrainingArguments, set_seed
+
+from .feature_cache import FeatureCache
+from .phi4_model import collate, encode, load_model, load_processor
+from .supervised_loss import supervised_forward
 
 
 def read_rows(path):
@@ -203,7 +204,7 @@ class Audit(TrainerCallback):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
+    p.add_argument("--root", type=Path, default=Path.cwd())
     p.add_argument(
         "--stage",
         choices=["smoke", "final", "single-dataset", *[f"fold-{i}" for i in range(5)]],
