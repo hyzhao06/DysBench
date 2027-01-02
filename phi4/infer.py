@@ -1,18 +1,17 @@
 """Run one disjoint shard of the frozen test set with the final adapter."""
 
 import argparse
-from collections import deque
 import hashlib
 import json
-from pathlib import Path
 import time
+from collections import deque
+from pathlib import Path
 
 import soundfile as sf
 import torch
 from peft import get_peft_model_state_dict, set_peft_model_state_dict
+from phi4_model import collate, encode, load_model, load_processor
 from safetensors.torch import load_file
-from phi4_model import load_model, load_processor, encode, collate
-
 
 # The audited healthy-control runner pads only sub-frame recordings.  Reuse
 # that policy for an explicit control manifest while leaving every ordinary
@@ -217,7 +216,7 @@ def main():
         (out / f"shard-{args.shard}.batch_audit.json").write_text(
             json.dumps(
                 {
-                    "schema_version": "audiobench.phi4_batch_equivalence.v1",
+                    "schema_version": "dysbench.phi4_batch_equivalence.v1",
                     "status": audit_status,
                     "batch_size": args.batch_size,
                     "requested_batch_size": args.batch_size,

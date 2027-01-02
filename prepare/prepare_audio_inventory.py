@@ -2,12 +2,13 @@
 """Record WAV format, duration and bytes for reproducible training eligibility."""
 
 from __future__ import annotations
+
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
-from pathlib import Path
 import wave
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 
 def main():

@@ -10,20 +10,19 @@ architectures.  Worker journals are compatible with the existing finalizers.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 import hashlib
 import json
 import os
-from pathlib import Path
-import sys
-
-from step_variant_loader import load_variant
-from step_generation_cache import audit_native_cache
 import re
 import socket
+import sys
 import time
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
+from step_generation_cache import audit_native_cache
+from step_variant_loader import load_variant
 
 PROMPTS = {
     "en": "Transcribe the speech exactly. Return only the transcription, with no explanation.",
@@ -477,7 +476,7 @@ def main() -> int:
             completed.add(sample_id)
     pending = [row for row in assigned if str(row["sample_id"]) not in completed]
     launch = {
-        "schema_version": "audiobench.step_lora_transformers_worker.v1",
+        "schema_version": "dysbench.step_lora_transformers_worker.v1",
         "audio_binding": "wav retained for empty-cache prefill; native decoder cache forwarded",
         "status": "transcribing",
         "started_at": now(),
@@ -518,7 +517,7 @@ def main() -> int:
                 group_rows, group_outputs, strict=True
             ):
                 record = {
-                    "schema_version": "audiobench.step_lora_transcription.v1",
+                    "schema_version": "dysbench.step_lora_transcription.v1",
                     "status": "success",
                     "sample_id": str(row["sample_id"]),
                     "cohort": args.cohort,

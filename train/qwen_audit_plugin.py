@@ -1,12 +1,13 @@
 """Audit Qwen LoRA gradients and enable an exact Qwen3 logits-memory optimization."""
 
-from functools import wraps
 import json
+from functools import wraps
 from pathlib import Path
 from types import MethodType
+
 import torch
-from transformers import TrainerCallback
 from swift.plugin import extra_callbacks
+from transformers import TrainerCallback
 
 
 def _patch_qwen3_omni_logits_to_keep() -> None:
@@ -24,7 +25,7 @@ def _patch_qwen3_omni_logits_to_keep() -> None:
     )
 
     cls = Qwen3OmniMoeThinkerForConditionalGeneration
-    if getattr(cls, "_audiobench_logits_to_keep_patch", False):
+    if getattr(cls, "_dysbench_logits_to_keep_patch", False):
         return
     original_forward = cls.forward
 
@@ -44,7 +45,7 @@ def _patch_qwen3_omni_logits_to_keep() -> None:
                 f"shortened labels length {labels.shape[1]} does not match "
                 f"logits_to_keep={kept_tokens}"
             )
-        if not getattr(self, "_audiobench_logits_to_keep_reported", False):
+        if not getattr(self, "_dysbench_logits_to_keep_reported", False):
             full_tokens = None
             input_ids = kwargs.get("input_ids")
             inputs_embeds = kwargs.get("inputs_embeds")
@@ -53,11 +54,11 @@ def _patch_qwen3_omni_logits_to_keep() -> None:
             elif inputs_embeds is not None:
                 full_tokens = inputs_embeds.shape[1]
             print(
-                "[AudioBench] supervised-suffix logits active: "
+                "[DysBench] supervised-suffix logits active: "
                 f"sequence_tokens={full_tokens}, projected_tokens={kept_tokens}",
                 flush=True,
             )
-            self._audiobench_logits_to_keep_reported = True
+            self._dysbench_logits_to_keep_reported = True
 
         original_lm_head_forward = self.lm_head.forward
 
@@ -88,7 +89,7 @@ def _patch_qwen3_omni_logits_to_keep() -> None:
             self.lm_head.forward = original_lm_head_forward
 
     cls.forward = forward
-    cls._audiobench_logits_to_keep_patch = True
+    cls._dysbench_logits_to_keep_patch = True
 
 
 _patch_qwen3_omni_logits_to_keep()
@@ -109,10 +110,10 @@ def _disable_floating_point_ops(model) -> None:
         return 0
 
     model.floating_point_ops = MethodType(floating_point_ops, model)
-    print("[AudioBench] FLOPs telemetry disabled (training math unchanged)", flush=True)
+    print("[DysBench] FLOPs telemetry disabled (training math unchanged)", flush=True)
 
 
-class AudioBenchGradientAudit(TrainerCallback):
+class DysBenchGradientAudit(TrainerCallback):
     def on_init_end(self, args, state, control, **kwargs):
         # Trainer.train reads train_batch_size after this callback. Keep one
         # data stream even when auto placement fits on one of several GPUs.
@@ -145,4 +146,4 @@ class AudioBenchGradientAudit(TrainerCallback):
         )
 
 
-extra_callbacks.append(AudioBenchGradientAudit())
+extra_callbacks.append(DysBenchGradientAudit())

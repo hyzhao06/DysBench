@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create an auditable, model-neutral manifest from processed AudioBench data.
+"""Create an auditable, model-neutral manifest from processed DysBench data.
 
 This stage deliberately does not assign train/dev/test.  It records the
 speaker, independent recording group, channel binding and native split so the
@@ -13,10 +13,9 @@ import argparse
 import csv
 import hashlib
 import json
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
-import unicodedata
-
 
 DATASETS = ("cdsd", "easycall", "torgo", "uaspeech")
 LANGUAGE = {"cdsd": "zh", "easycall": "it", "torgo": "en", "uaspeech": "en"}
@@ -36,8 +35,8 @@ def normalize_text(value: str) -> str:
 
 
 def independent_group(dataset: str, fields: dict[str, str]) -> str:
-    # 一次发声的多麦克风 WAV 共用组号，划分时绑定、抽样时轮换。
-    # TORGO 的 trial_id 已包含说话人和 session；UASpeech 的 word_id 必须结合 block。
+    # Keep microphones from the same production together. TORGO trial IDs
+    # include speaker and session. UASpeech word IDs need a block identifier.
     if dataset == "cdsd":
         keys = ("speaker", "part", "utterance_id")
     elif dataset == "easycall":
@@ -65,6 +64,8 @@ def relative_audio(repo_root: Path, dataset: str, value: str) -> tuple[str, Path
     else:
         rel = Path("data") / "processed" / dataset / supplied
         resolved = (repo_root / rel).resolve(strict=True)
+    if not resolved.is_relative_to((repo_root / "data").resolve()):
+        raise ValueError("Audio file must be inside the data directory")
     if not resolved.is_file():
         raise FileNotFoundError(resolved)
     return rel.as_posix(), resolved
@@ -78,8 +79,8 @@ def make_row(repo_root: Path, dataset: str, line_no: int, raw: dict[str, str]) -
         raise ValueError(f"empty reference: {dataset}/metadata.csv:{line_no}")
     speaker = fields.get("speaker", "unknown")
     native_split = fields.get("split", "")
-    # UASpeech 的 native_split 来自 extraordinarylab/ua-speech 镜像，
-    # 不等同于所有论文通用的官方 block 协议；保留来源字段以便追溯。
+    # The UASpeech split follows the source distribution used for this
+    # experiment. Other distributions can use different block partitions.
     if dataset in {"easycall", "uaspeech"} and native_split not in {"train", "validation", "test"}:
         raise ValueError(f"unexpected native split {native_split!r}: {dataset}:{line_no}")
     group = fields.get("group", "unknown")
@@ -130,7 +131,7 @@ def build(repo_root: Path) -> tuple[list[dict], dict]:
             "native_split": dict(by_split),
         }
     stats = {
-        "schema_version": "audiobench.finetune_common_manifest.v1",
+        "schema_version": "dysbench.finetune_common_manifest.v1",
         "status": "candidate_manifest_no_split_assignment",
         "datasets": DATASETS,
         "language": LANGUAGE,

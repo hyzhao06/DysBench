@@ -1,9 +1,11 @@
 """Fetch an exact base snapshot, the scoring encoder, or an adapter directory."""
 
 import argparse
-from pathlib import Path
-import json
 import hashlib
+import json
+import os
+from pathlib import Path
+
 from huggingface_hub import snapshot_download
 
 HERE = Path(__file__).resolve().parent
@@ -15,8 +17,18 @@ def main():
     parser.add_argument("model", choices=[*MODELS, "e5"])
     parser.add_argument("--adapter", choices=["pooled", "cdsd", "easycall", "torgo", "uaspeech"])
     parser.add_argument("--dest", type=Path, required=True)
+    parser.add_argument(
+        "--adapter-repo",
+        default=os.environ.get("DYSBENCH_ADAPTER_REPO"),
+        help="Model Hub repository ID (default: DYSBENCH_ADAPTER_REPO).",
+    )
+    parser.add_argument(
+        "--adapter-revision", help="Optional Hub commit for the adapter repository."
+    )
     a = parser.parse_args()
     directory = a.dest.resolve()
+    if a.adapter_revision and not a.adapter:
+        parser.error("--adapter-revision requires --adapter")
     if a.model == "e5":
         if a.adapter:
             parser.error("The scoring encoder has no adapter")
@@ -27,12 +39,15 @@ def main():
             ignore_patterns=["onnx/*", "openvino/*", "*.bin"],
         )
     elif a.adapter:
+        if not a.adapter_repo:
+            parser.error("Set DYSBENCH_ADAPTER_REPO or supply --adapter-repo for adapter downloads")
         key = f"{a.model}/{a.adapter}"
         (info,) = [
             i for i in json.loads((HERE / "configs/adapters.json").read_text()) if i["path"] == key
         ]
         snapshot_download(
-            "Xelara/DysBench-LoRA",
+            a.adapter_repo,
+            revision=a.adapter_revision,
             allow_patterns=[f"{key}/adapter_config.json", f"{key}/adapter_model.safetensors"],
             local_dir=directory,
         )

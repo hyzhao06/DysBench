@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Cite the software revision, the corpora and the specific models used in your experiment."
+type: software
+title: "DysBench"
+authors:
+  - name: "DysBench contributors"
+abstract: "Code for evaluating multilingual speech recognition, low-rank adaptation and cross-corpus transfer for speakers with dysarthria."
+license: MIT
+keywords:
+  - dysarthria
+  - automatic speech recognition
+  - multilingual evaluation
+  - low-rank adaptation

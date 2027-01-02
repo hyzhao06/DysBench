@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train Step-Audio-R1.1 with the shared final AudioBench LoRA recipe.
+"""Train Step-Audio-R1.1 with the shared final DysBench LoRA recipe.
 
 The released Step model exposes logits but no training loss or processor.  This
 entry point therefore constructs the documented audio-token layout, supervises
@@ -14,11 +14,10 @@ import argparse
 import inspect
 import json
 import math
-from pathlib import Path
 import random
 import sys
+from pathlib import Path
 from typing import Any
-
 
 PROMPTS = {
     "en": "Transcribe the speech exactly. Return only the transcription, with no explanation.",
@@ -540,7 +539,7 @@ def main() -> None:
     run_config = vars(args).copy()
     run_config.update(
         {
-            "schema_version": "audiobench.step_audio_lora_run.v1",
+            "schema_version": "dysbench.step_audio_lora_run.v1",
             "model_path": str(model_path),
             "train_manifest": str(train_manifest),
             "sampling_plan": str(sampling_plan) if sampling_plan else None,

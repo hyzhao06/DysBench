@@ -4,10 +4,11 @@ import argparse
 import csv
 import json
 import math
-from pathlib import Path
 import shlex
 import subprocess
 import sys
+from pathlib import Path
+
 from prepare.make_sampling_plan import iter_plan, read_jsonl, write_jsonl
 
 HERE = Path(__file__).resolve().parent
@@ -40,8 +41,7 @@ def recipe(model, source):
         (result,) = [
             row
             for row in csv.DictReader(stream)
-            if row["model"] == model
-            and row["train_dataset"] == ("joint" if source == "pooled" else source)
+            if row["model"] == model and row["train_dataset"] == source
         ]
     return result
 

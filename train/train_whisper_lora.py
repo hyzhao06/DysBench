@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""Train the agreed Whisper LoRA recipe from a common AudioBench manifest.
+"""Fine-tune the query and value projections of Whisper with LoRA.
 
-This launcher intentionally does not perform any implicit split, sampling, or
-audio truncation.  A draw plan made by ``make_sampling_plan.py`` can be passed
-to reproduce the exact order used by the Qwen launcher.
-
-监督目标是按语言转写音频；只训练 q_proj/v_proj 的 LoRA，基座冻结。
-默认 rank=16、alpha=32、dropout=.05、LR=1e-4、micro batch=1、梯度累积=32。
-有 dev 时按最低 loss 选 checkpoint；final 无 dev，保存固定训练末尾 adapter。
+Use the same explicit draw plan as the Qwen models. Keep the base frozen.
+Development runs use validation loss to select checkpoints. The final fit
+uses the last adapter and does not consult the test partition.
 """
 
 from __future__ import annotations
@@ -16,9 +12,9 @@ import argparse
 import inspect
 import json
 import os
-from pathlib import Path
 import random
 import sys
+from pathlib import Path
 from typing import Any
 
 
@@ -69,21 +65,20 @@ def main() -> None:
     import numpy as np
     import soundfile as sf
     import torch
+    from manifest_utils import (
+        apply_sampling_plan,
+        file_sha256,
+        read_jsonl,
+        resolve_audio,
+        smoke_subset,
+    )
     from peft import LoraConfig, get_peft_model
     from transformers import (
         Seq2SeqTrainer,
         Seq2SeqTrainingArguments,
+        TrainerCallback,
         WhisperForConditionalGeneration,
         WhisperProcessor,
-        TrainerCallback,
-    )
-
-    from manifest_utils import (
-        apply_sampling_plan,
-        read_jsonl,
-        resolve_audio,
-        file_sha256,
-        smoke_subset,
     )
 
     random.seed(args.seed)
@@ -114,7 +109,7 @@ def main() -> None:
         read_jsonl(train_manifest), args.sampling_plan.resolve() if args.sampling_plan else None
     )
     trainer_epochs = 1.0 if args.sampling_plan else args.epochs
-    # sampling_plan 已展开三轮抽样，不能再乘框架 epochs 或额外打乱。
+    # The plan already includes every draw. Keep its order and run one epoch.
     dev_rows = read_jsonl(dev_manifest) if dev_manifest else []
     if args.max_train_samples:
         train_rows = train_rows[: args.max_train_samples]

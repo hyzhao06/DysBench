@@ -1,16 +1,17 @@
 import json
-from pathlib import Path
 import subprocess
 import sys
 import wave
+from pathlib import Path
 
 import pytest
+
 from metrics.assistive import classify
 from metrics.edits import words
 from metrics.normalize import normalize_asr_v1
 from prepare.make_sampling_plan import iter_plan
-from score import compare, aggregate, read
-from train_lora import select, recipe, command
+from score import aggregate, compare, read
+from train_lora import command, recipe, select
 from transcribe import MODELS, check_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -178,3 +179,49 @@ def test_synthetic_pipeline(tmp_path):
     pred.write_text(pred.read_text() * 2)
     with pytest.raises(ValueError):
         read(pred)
+
+
+def test_corpus_wer_separates_controls_and_pools_words():
+    rows = {
+        "a": record("a", reference="one"),
+        "b": record("b", reference="one two three"),
+        "c": record("c", speaker_id="other", clinical_group="control", is_disease=False),
+    }
+    outputs = {
+        "a": {"transcript": ""},
+        "b": {"transcript": "one two three"},
+        "c": {"transcript": "blue sky"},
+    }
+    groups = {r["group"]: r for r in aggregate(compare(rows, outputs))}
+    assert set(groups) == {"dysarthric", "control"}
+    assert groups["dysarthric"]["wer"] == 25
+    assert groups["dysarthric"]["words"] == 4
+    assert groups["control"]["wer"] == 0
+    assert groups["control"]["words"] == 2
+
+
+@pytest.mark.parametrize("extra", [{"clinical_group": "control"}, {"is_disease": False}])
+def test_mislabeled_prediction(extra):
+    with pytest.raises(ValueError):
+        compare({"one": record()}, {"one": {"transcript": "blue sky", **extra}})
+
+
+def test_no_speaker_in_two_groups_of_one_corpus():
+    rows = {"a": record("a"), "b": record("b", clinical_group="control", is_disease=False)}
+    with pytest.raises(ValueError, match="Conflicting speaker groups"):
+        compare(rows, {"a": {"transcript": ""}, "b": {"transcript": ""}})
+
+
+def test_adapter_inventory_matches_recipes():
+    entries = json.loads((ROOT / "configs/adapters.json").read_text())
+    keys = {
+        f"{model}/{source}"
+        for model in MODELS
+        for source in ("pooled", "cdsd", "easycall", "torgo", "uaspeech")
+    }
+    assert len(entries) == len(keys) == 25
+    assert {r["path"] for r in entries} == keys
+    for item in entries:
+        spec = recipe(*item["path"].split("/"))
+        assert int(spec["train_rows"]) in range(32 * (item["step"] - 1) + 1, 32 * item["step"] + 1)
+        assert len(item["sha256"]) == 64 and item["size"] > 0

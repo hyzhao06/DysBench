@@ -8,23 +8,21 @@ new ``--tuner_type`` spelling or the legacy ``--train_type`` spelling; the two
 are never mixed silently.
 """
 
-# 仅对 Thinker LLM 的注意力和 MLP 投影训练 LoRA，冻结音频／视觉塔与 aligner。
-# 模板只监督 assistant 的正确转写；不启用 Talker，也不截断音频来凑长度。
-# 共用已展开的 sampling_plan，因此框架 epoch=1，禁止额外 shuffle 或隐式切分。
-# 各折按 dev loss 选点；final 不带 dev，固定配方从原始基座重新训练。
+# Restrict LoRA to the Thinker language model and supervise only the
+# assistant transcript. Keep audio and vision encoders frozen and use the
+# complete sampling plan once, without an additional validation split.
 
 from __future__ import annotations
 
 import argparse
 import json
 import os
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from typing import Iterable
-
 
 PROMPTS = {
     "en": "Transcribe the speech exactly. Return only the transcription, with no explanation.",
@@ -36,7 +34,7 @@ PROMPTS = {
 
 MODEL_RECIPES = {
     "qwen2_5_omni": {
-        "schema_version": "audiobench.qwen25_lora_run.v1",
+        "schema_version": "dysbench.qwen25_lora_run.v1",
         "target_regex": (
             r"^thinker\.model\.layers\.\d+\."
             r"(self_attn\.(q_proj|k_proj|v_proj|o_proj)|"
@@ -47,7 +45,7 @@ MODEL_RECIPES = {
     # rank-16 LoRA to every expert projection is the direct architectural
     # analogue of the frozen Qwen2.5 recipe; the router itself stays frozen.
     "qwen3_omni": {
-        "schema_version": "audiobench.qwen3_lora_run.v1",
+        "schema_version": "dysbench.qwen3_lora_run.v1",
         "target_regex": (
             r"^thinker\.model\.layers\.\d+\."
             r"(self_attn\.(q_proj|k_proj|v_proj|o_proj)|"

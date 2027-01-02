@@ -1,25 +1,25 @@
 model,train_dataset,rank,lora_alpha,lora_dropout,lr,per_device_batch_size,gradient_accumulation,trainer_epochs,train_rows,seed,target_modules
-phi4,joint,16,32,0.05,0.0001,8,4,1,406668,260905,model\.layers\.\d+\.(self_attn\.(qkv_proj|o_proj)|mlp\.(gate_up_proj|down_proj))
+phi4,pooled,16,32,0.05,0.0001,8,4,1,406668,260905,model\.layers\.\d+\.(self_attn\.(qkv_proj|o_proj)|mlp\.(gate_up_proj|down_proj))
 phi4,cdsd,16,32,0.05,0.0001,4,8,1,354849,260905,model\.layers\.\d+\.(self_attn\.(qkv_proj|o_proj)|mlp\.(gate_up_proj|down_proj))
 phi4,easycall,16,32,0.05,0.0001,4,8,1,25743,260905,model\.layers\.\d+\.(self_attn\.(qkv_proj|o_proj)|mlp\.(gate_up_proj|down_proj))
 phi4,torgo,16,32,0.05,0.0001,4,8,1,7779,260905,model\.layers\.\d+\.(self_attn\.(qkv_proj|o_proj)|mlp\.(gate_up_proj|down_proj))
 phi4,uaspeech,16,32,0.05,0.0001,4,8,1,18297,260905,model\.layers\.\d+\.(self_attn\.(qkv_proj|o_proj)|mlp\.(gate_up_proj|down_proj))
-qwen25,joint,16,32,0.05,0.0001,1,32,1.0,406668,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
+qwen25,pooled,16,32,0.05,0.0001,1,32,1.0,406668,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 qwen25,cdsd,16,32,0.05,0.0001,8,4,1.0,354849,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 qwen25,easycall,16,32,0.05,0.0001,8,4,1.0,25743,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 qwen25,torgo,16,32,0.05,0.0001,8,4,1.0,7779,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 qwen25,uaspeech,16,32,0.05,0.0001,8,4,1.0,18297,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
-qwen3,joint,16,32,0.05,0.0001,32,1,1.0,406668,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.experts\.\d+\.(gate_proj|up_proj|down_proj))$
+qwen3,pooled,16,32,0.05,0.0001,32,1,1.0,406668,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.experts\.\d+\.(gate_proj|up_proj|down_proj))$
 qwen3,cdsd,16,32,0.05,0.0001,16,2,1.0,354849,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.experts\.\d+\.(gate_proj|up_proj|down_proj))$
 qwen3,easycall,16,32,0.05,0.0001,8,4,1.0,25743,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.experts\.\d+\.(gate_proj|up_proj|down_proj))$
 qwen3,torgo,16,32,0.05,0.0001,32,1,1.0,7779,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.experts\.\d+\.(gate_proj|up_proj|down_proj))$
 qwen3,uaspeech,16,32,0.05,0.0001,16,2,1.0,18297,260905,^thinker\.model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.experts\.\d+\.(gate_proj|up_proj|down_proj))$
-step_audio,joint,16,32,0.05,0.0001,2,16,1.0,406668,260905,^model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
+step_audio,pooled,16,32,0.05,0.0001,2,16,1.0,406668,260905,^model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 step_audio,cdsd,16,32,0.05,0.0001,2,16,1.0,354849,260905,^model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 step_audio,easycall,16,32,0.05,0.0001,2,16,1.0,25743,260905,^model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 step_audio,torgo,16,32,0.05,0.0001,2,16,1.0,7779,260905,^model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
 step_audio,uaspeech,16,32,0.05,0.0001,2,16,1.0,18297,260905,^model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))$
-whisper,joint,16,32,0.05,0.0001,1,32,1.0,406668,260905,"q_proj, v_proj"
+whisper,pooled,16,32,0.05,0.0001,1,32,1.0,406668,260905,"q_proj, v_proj"
 whisper,cdsd,16,32,0.05,0.0001,8,4,1.0,354849,260905,"q_proj, v_proj"
 whisper,easycall,16,32,0.05,0.0001,8,4,1.0,25743,260905,"v_proj, q_proj"
 whisper,torgo,16,32,0.05,0.0001,8,4,1.0,7779,260905,"q_proj, v_proj"

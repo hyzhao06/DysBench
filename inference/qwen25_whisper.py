@@ -4,14 +4,13 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import time
 import traceback
-
+from datetime import datetime, timezone
+from pathlib import Path
 
 import runners as impl
 
@@ -101,7 +100,7 @@ def main() -> None:
                         )
                     except Exception as item_exc:
                         error = f"{type(item_exc).__name__}: {item_exc}"
-                        if os.environ.get("AUDIOBENCH_DEBUG_TRACEBACK") == "1":
+                        if os.environ.get("DYSBENCH_DEBUG_TRACEBACK") == "1":
                             error += "\n" + traceback.format_exc()
                         results.append((row, None, error))
             for row, transcript, error in results:
@@ -134,7 +133,7 @@ def main() -> None:
         flush()
     final = read_jsonl(output)
     receipt = {
-        "schema_version": "audiobench.onevoice_transformers_inference.v1",
+        "schema_version": "dysbench.transformers_inference.v1",
         "created_at": utc_now(),
         "status": "ok"
         if len(final) == len(chosen) and all(row.get("status") == "ok" for row in final)

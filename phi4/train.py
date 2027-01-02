@@ -4,15 +4,15 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
 import time
+from pathlib import Path
 
 import soundfile as sf
 import torch
-from transformers import Trainer, TrainingArguments, TrainerCallback, set_seed
-from phi4_model import load_model, load_processor, encode, collate
 from feature_cache import FeatureCache
+from phi4_model import collate, encode, load_model, load_processor
 from supervised_loss import supervised_forward
+from transformers import Trainer, TrainerCallback, TrainingArguments, set_seed
 
 
 def read_rows(path):

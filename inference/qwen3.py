@@ -9,15 +9,14 @@ manifest sharding, and durable journals for the fine-tuned experiments.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 import hashlib
 import json
 import os
-from pathlib import Path
 import socket
 import time
+from datetime import datetime
+from pathlib import Path
 from typing import Any
-
 
 PROMPTS = {
     "en": "Transcribe the speech exactly. Return only the transcription, with no explanation.",
@@ -151,9 +150,9 @@ def main() -> int:
         raise FileNotFoundError(adapter / "adapter_model.safetensors")
 
     import numpy as np
-    from peft import PeftModel
     import soundfile as sf
     import torch
+    from peft import PeftModel
     from transformers import (
         Qwen3OmniMoeConfig,
         Qwen3OmniMoeForConditionalGeneration,
@@ -378,7 +377,7 @@ def main() -> int:
         if len(batch) > 8:
             raise BatchContractError("planned Qwen3 leaf exceeds batch size 8")
     launch = {
-        "schema_version": "audiobench.qwen3_lora_transformers_worker.v1",
+        "schema_version": "dysbench.qwen3_lora_transformers_worker.v1",
         "status": "transcribing",
         "started_at": now(),
         "hostname": socket.gethostname(),
@@ -398,7 +397,7 @@ def main() -> int:
             str(key): str(value) for key, value in getattr(base, "hf_device_map", {}).items()
         },
         "batch_policy": {
-            "schema_version": "audiobench.qwen3_batch_policy.v1",
+            "schema_version": "dysbench.qwen3_batch_policy.v1",
             "group_order": [
                 {"dataset": dataset, "language": language} for dataset, language in GROUP_ORDER
             ],
@@ -437,7 +436,7 @@ def main() -> int:
             durable_batch = []
             for row, hypothesis in zip(group_rows, group_outputs, strict=True):
                 record = {
-                    "schema_version": "audiobench.qwen3_lora_transcription.v1",
+                    "schema_version": "dysbench.qwen3_lora_transcription.v1",
                     "status": "success",
                     "sample_id": str(row["sample_id"]),
                     "cohort": args.cohort,

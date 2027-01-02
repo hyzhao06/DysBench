@@ -41,3 +41,27 @@ __pycache__/
 .venv*/
 .DS_Store
 ._*
+
+# Local experiments and credentials
+*.tsv
+*.jsonl.*
+*.arrow
+*.npz
+*.npy
+*.sqlite*
+*.pkl
+*.srt
+*.vtt
+*.webm
+*.opus
+*.aac
+*.mp4
+*.p12
+.netrc
+.envrc
+.idea/
+.vscode/
+wandb/
+lightning_logs/
+private/
+task.md

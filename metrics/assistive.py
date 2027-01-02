@@ -1,6 +1,7 @@
 """Map source labels to assistive tasks."""
 
-import unicodedata, re
+import re
+import unicodedata
 
 ITALIAN_DIGITS = {"zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"}
 ENGLISH_DIGITS = {"ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"}

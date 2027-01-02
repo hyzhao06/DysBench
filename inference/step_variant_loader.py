@@ -7,10 +7,10 @@ _peft = None
 def load_variant(model_path, adapter, placement):
     global _base, _peft
     import torch
-    from transformers import AutoModelForCausalLM
-    from peft import PeftModel, set_peft_model_state_dict, get_peft_model_state_dict
+    from peft import PeftModel, get_peft_model_state_dict, set_peft_model_state_dict
     from safetensors.torch import load_file
     from step_generation_cache import install_native_cache
+    from transformers import AutoModelForCausalLM
 
     if _base is None:
         _base = AutoModelForCausalLM.from_pretrained(

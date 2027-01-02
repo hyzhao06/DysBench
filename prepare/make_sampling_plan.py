@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""为两模型预生成相同、有放回的训练序列。
+"""Draw a reproducible training schedule shared by all model families.
 
-P(dataset) ∝ sqrt(独立录音组数)，P(speaker | dataset) ∝ sqrt(该人的组数)，
-随后均匀选择录音组、按该组被抽取的次数轮换麦克风。用组数计权可避免多麦克风
-语料被过度抽取。seed=260905、3 个组数等效 epoch；final 为 135556×3 次 draw。
-这个计划已展开全部轮次，训练器只遍历一次；不保证每个 WAV 恰好出现三次。
+Sample corpora and then speakers in proportion to the square root of the
+number of independent recording groups. Choose groups uniformly and rotate
+microphones within each group. Sampling is with replacement. The trainer
+makes a single pass through the expanded schedule.
 """
 
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
 import hashlib
 import json
-from pathlib import Path
 import random
+from collections import Counter, defaultdict
+from pathlib import Path
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -164,7 +164,7 @@ def main() -> None:
             exposure[plan["dataset"]] += 1
             unique_sample_ids.add(plan["sample_id"])
     stats = {
-        "schema_version": "audiobench.finetune_sampling_plan.v1",
+        "schema_version": "dysbench.finetune_sampling_plan.v1",
         "seed": args.seed,
         "equivalent_epochs": args.epochs,
         "allowed_splits": sorted(allowed_splits),

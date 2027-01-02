@@ -6,21 +6,19 @@ speaker set for CDSD/TORGO, and assigns only the remaining disease speakers to
 five training-pool folds. Healthy rows are never train data and are written to
 ``control_eval.jsonl``. No audio is copied by this script.
 
-实验协议：CDSD/TORGO 固定外测说话人；EasyCall/UASpeech 保留来源 test。
-五折仅分配合法 train 说话人，EasyCall 原生 validation 每折固定作 dev，
-到 final 才并入训练。超过 30 秒或跨组内容重复的录音按整组排除训练／验证；
-原始 WAV、冻结 test 和健康 control 均保留，不随质量筛选改变。
+Training and validation exclude complete groups if a recording exceeds
+30 seconds or duplicates another group. The held-out partitions are fixed.
+EasyCall validation speakers enter training only for the final fit.
 """
 
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 import hashlib
 import json
+from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
-
 
 DATASETS = ("cdsd", "easycall", "torgo", "uaspeech")
 NO_NATIVE_SPLIT = {"cdsd", "torgo"}
@@ -87,7 +85,7 @@ def choose_external_speakers(rows: list[dict], fraction: float) -> set[str]:
 
 
 def assign_balanced_folds(rows: list[dict], n_folds: int) -> dict[str, int]:
-    # 将大说话人整组放入当前最小折，近似平衡行数，不拆说话人追求等量。
+    # Assign whole speakers to the smallest fold to balance recording counts.
     by_speaker: defaultdict[str, int] = defaultdict(int)
     for row in rows:
         by_speaker[str(row["speaker_id"])] += 1
@@ -210,7 +208,7 @@ def validate(rows: list[dict], n_folds: int) -> None:
 
 def stats(rows: list[dict], policy: dict, n_folds: int) -> dict:
     result: dict = {
-        "schema_version": "audiobench.finetune_research_splits.v1",
+        "schema_version": "dysbench.finetune_research_splits.v1",
         "split_policy": policy,
         "total_rows": len(rows),
         "research_split_rows": {},

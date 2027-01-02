@@ -1,14 +1,16 @@
 """Join the exact evaluation set to one model's output and score by corpus and group."""
 
 from __future__ import annotations
+
 import argparse
-from collections import defaultdict
 import json
+from collections import defaultdict
 from pathlib import Path
-from metrics.edits import words, tokenize_characters, edit_counts
+
+from metrics.assistive import classify
+from metrics.edits import edit_counts, tokenize_characters, words
 from metrics.normalize import normalize_asr_v1
 from metrics.semantic import SemanticEncoderSpec, TransformersCosineSemScore
-from metrics.assistive import classify
 
 E5_REVISION = "d128750597153bb5987e10b1c3493a34e5a4502a"
 
@@ -35,14 +37,32 @@ def compare(rows, outputs):
             f"Coverage mismatch: {len(rows.keys() - outputs.keys())} missing, {len(outputs.keys() - rows.keys())} extra"
         )
     scored = []
+    speaker_groups = {}
     for key, r in rows.items():
         p = outputs[key]
+        group = r["clinical_group"]
+        speaker = (r["dataset"], r["speaker_id"])
+        passages = r["dataset"] in {"germanpd", "pc_gita"}
+        allowed = {"PD", "HC"} if passages else {"dysarthric", "control"}
+        if group not in allowed:
+            raise ValueError(f"Unexpected clinical group for {key}")
+        if speaker_groups.setdefault(speaker, group) != group:
+            raise ValueError(f"Conflicting speaker groups for {key}")
+        for item in (r, p):
+            if "is_disease" in item and item["is_disease"] != (group in {"dysarthric", "PD"}):
+                raise ValueError(f"Inconsistent clinical flag for {key}")
         if (
             p.get("status", "ok") not in ("ok", "success")
             or p.get("audio_encoder_forwarded", True) is not True
         ):
             raise ValueError(f"Failed prediction or missing audio encoding for {key}")
-        for field in ("reference", "language", "dataset", "speaker_id"):
+        for field in (
+            "reference",
+            "language",
+            "dataset",
+            "speaker_id",
+            "clinical_group",
+        ):
             if field in p and p[field] != r[field]:
                 raise ValueError(f"{field} mismatch for {key}")
         text = next((p[n] for n in ("transcript", "hypothesis", "prediction") if n in p), None)
@@ -88,8 +108,8 @@ def aggregate(scored):
     report = []
     for (dataset, group, scene), block in sorted(groups.items()):
 
-        def total(k):
-            return sum(r[k] for r in block)
+        def total(k, rows=block):
+            return sum(r[k] for r in rows)
 
         n = len(block)
         report.append(

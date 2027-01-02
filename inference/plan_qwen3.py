@@ -4,14 +4,13 @@
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-
 
 GROUP_ORDER = (
     ("cdsd", "zh"),
@@ -136,7 +135,7 @@ def main() -> None:
                 for leaf_position, (manifest_index, row, duration) in enumerate(leaf):
                     plan.append(
                         {
-                            "schema_version": "audiobench.qwen3_finetune_eval_plan_row.v1",
+                            "schema_version": "dysbench.qwen3_finetune_eval_plan_row.v1",
                             "sample_id": str(row["sample_id"]),
                             "manifest_index": manifest_index,
                             "dataset": dataset,
@@ -159,7 +158,7 @@ def main() -> None:
         os.fsync(stream.fileno())
     temporary.replace(output)
     receipt = {
-        "schema_version": "audiobench.qwen3_finetune_eval_plan.v1",
+        "schema_version": "dysbench.qwen3_finetune_eval_plan.v1",
         "status": "complete",
         "created_at": utc_now(),
         "manifest": str(manifest),
@@ -171,7 +170,7 @@ def main() -> None:
         "plan": str(output),
         "plan_sha256": sha256(output),
         "policy": {
-            "schema_version": "audiobench.qwen3_batch_policy.v1",
+            "schema_version": "dysbench.qwen3_batch_policy.v1",
             "group_order": [
                 {"dataset": dataset, "language": language} for dataset, language in GROUP_ORDER
             ],

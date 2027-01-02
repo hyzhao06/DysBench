@@ -1,15 +1,16 @@
 """Historical single-source Step-Audio client for an existing loopback server."""
 
 from __future__ import annotations
+
 import argparse
 import base64
 import io
 import json
-from pathlib import Path
 import time
-from typing import Any
 import urllib.request
 import wave
+from pathlib import Path
+from typing import Any
 
 SERVED_ADAPTER = "step-audio-finetuned"
 PROJECT_ROOT = Path.cwd()
